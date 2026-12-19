@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}{{ owner.username }}{% endblock %}
+{% block content %}
+<div class="card mb-4">
+  <div class="card-body">
+    <div class="d-flex align-items-center gap-3">
+      {% if owner.profile_photo %}
+        <img src="{{ owner.profile_photo.url }}" width="80" height="80" class="rounded-circle" style="object-fit: cover;">
+      {% endif %}
+      <div>
+        <h3 class="mb-0">{{ owner.get_full_name|default:owner.username }}</h3>
+        <small class="text-muted">@{{ owner.username }}</small>
+      </div>
+    </div>
+    {% if owner.bio %}<p class="mt-3">{{ owner.bio }}</p>{% endif %}
+
+    {% if owner != user %}
+      {% if is_friend %}
+        <form method="post" action="{% url 'unfriend' owner.id %}">
+          {% csrf_token %}
+          <button class="btn btn-outline-danger btn-sm">Unfriend</button>
+        </form>
+      {% elif pending_sent %}
+        <span class="badge bg-secondary">Request sent</span>
+      {% else %}
+        <form method="post" action="{% url 'send_request' owner.id %}">
+          {% csrf_token %}
+          <button class="btn btn-primary btn-sm">Add friend</button>
+        </form>
+      {% endif %}
+    {% endif %}
+  </div>
+</div>
+
+{% if can_view %}
+  {% for post in posts %}
+    {% include "posts/_post.html" %}
+  {% empty %}
+    <p class="text-muted">No posts yet.</p>
+  {% endfor %}
+{% else %}
+  <p class="text-muted">This profile is private. Only friends can see the posts.</p>
+{% endif %}
+{% endblock %}

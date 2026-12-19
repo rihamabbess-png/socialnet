@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}Notifications{% endblock %}
+{% block content %}
+<div class="section-head">
+  <h2 class="section-title">Notifications</h2>
+  <form method="post" action="{% url 'notifications_read' %}">
+    {% csrf_token %}
+    <button class="btn-soft btn-pill btn-sm">Mark all as read</button>
+  </form>
+</div>
+
+{% if notes %}
+  <div class="notif-list">
+    {% for n in notes %}
+            <div class="notif {% if not n.is_read %}notif-unread{% else %}notif-read{% endif %}">
+        {% include "partials/avatar.html" with person=n.actor size="avatar-sm" %}
+        <div class="notif-text">
+          <strong>{{ n.actor.get_full_name|default:n.actor.username }}</strong>
+          {% if n.kind == "FRIEND_REQUEST" %}sent you a friend request.
+          {% elif n.kind == "FRIEND_ACCEPTED" %}accepted your friend request.
+          {% elif n.kind == "NEW_POST" %}shared a new post.
+          {% elif n.kind == "LIKE" %}liked your post.
+          {% elif n.kind == "COMMENT" %}commented on your post.
+          {% endif %}
+          <small class="muted">{{ n.created_at|timesince }} ago</small>
+        </div>
+        {% if n.kind == "FRIEND_REQUEST" %}
+          <a class="btn-soft btn-pill btn-sm" href="{% url 'notification_open' n.pk %}">Respond</a>
+        {% else %}
+          <a class="btn-soft btn-pill btn-sm" href="{% url 'notification_open' n.pk %}">View</a>
+        {% endif %}
+      </div>
+    {% endfor %}
+  </div>
+{% else %}
+  <p class="muted">No notifications yet.</p>
+{% endif %}
+{% endblock %}

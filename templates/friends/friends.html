@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block title %}Friends{% endblock %}
+{% block content %}
+
+<h2 class="section-title">Friend requests</h2>
+<div class="card-grid">
+  {% for r in incoming %}
+    <div class="person-card">
+      {% include "partials/avatar.html" with person=r.from_user size="avatar-md" %}
+      <strong>{{ r.from_user.username }}</strong>
+      <div class="person-actions">
+        <form method="post" action="{% url 'accept_request' r.pk %}">
+          {% csrf_token %}<button class="btn-pill btn-sm">Accept</button>
+        </form>
+        <form method="post" action="{% url 'decline_request' r.pk %}">
+          {% csrf_token %}<button class="btn-pill btn-soft btn-sm">Decline</button>
+        </form>
+      </div>
+    </div>
+  {% empty %}
+    <p class="muted">No pending requests.</p>
+  {% endfor %}
+</div>
+
+<h2 class="section-title">Requests sent</h2>
+<div class="card-grid">
+  {% for r in outgoing %}
+    <div class="person-card">
+      {% include "partials/avatar.html" with person=r.to_user size="avatar-md" %}
+      <strong>{{ r.to_user.username }}</strong>
+      <div class="person-actions">
+        <form method="post" action="{% url 'cancel_request' r.pk %}">
+          {% csrf_token %}<button class="btn-pill btn-soft btn-sm">Cancel</button>
+        </form>
+      </div>
+    </div>
+  {% empty %}
+    <p class="muted">No requests sent.</p>
+  {% endfor %}
+</div>
+
+<h2 class="section-title">My friends</h2>
+<div class="card-grid">
+  {% for f in friends %}
+    <div class="person-card">
+      <a href="{% url 'profile' f.username %}" class="person-link">
+        {% include "partials/avatar.html" with person=f size="avatar-md" %}
+        <strong>{{ f.username }}</strong>
+      </a>
+      <div class="person-actions">
+        <form method="post" action="{% url 'unfriend' f.id %}">
+          {% csrf_token %}<button class="btn-link-danger">Unfriend</button>
+        </form>
+      </div>
+    </div>
+  {% empty %}
+    <p class="muted">You have no friends yet. Use the search bar to find people.</p>
+  {% endfor %}
+</div>
+{% endblock %}

@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}Chats{% endblock %}
+{% block content %}
+<h2 class="section-title">Start a chat</h2>
+{% if friends %}
+  <div class="notif-list">
+    {% for f in friends %}
+      <div class="notif">
+        {% include "partials/avatar.html" with person=f size="avatar-sm" %}
+        <div class="notif-text">
+          <strong>{{ f.get_full_name|default:f.username }}</strong>
+          <small class="muted">@{{ f.username }}</small>
+        </div>
+        <a class="btn-pill btn-sm" href="{% url 'start_chat' f.id %}">Message</a>
+      </div>
+    {% endfor %}
+  </div>
+{% else %}
+  <p class="muted">You have no friends yet. Add friends first, then you can message them here.</p>
+{% endif %}
+
+<h2 class="section-title">Your chats</h2>
+{% if rows %}
+  <div class="notif-list">
+    {% for row in rows %}
+      <a class="notif chat-row {% if row.unread %}notif-unread{% endif %}" href="{% url 'chat_detail' row.conv.pk %}">
+        {% include "partials/avatar.html" with person=row.other size="avatar-sm" %}
+        <div class="notif-text">
+          <strong>{{ row.other.get_full_name|default:row.other.username }}</strong>
+          <small class="muted">{% if row.last %}{{ row.last.text|truncatechars:60 }}{% else %}No messages yet{% endif %}</small>
+        </div>
+        {% if row.unread %}<span class="badge-pink">{{ row.unread }}</span>{% endif %}
+      </a>
+    {% endfor %}
+  </div>
+{% else %}
+  <p class="muted">No conversations yet.</p>
+{% endif %}
+{% endblock %}

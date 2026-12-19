@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}Feed{% endblock %}
+{% block content %}
+<section class="composer mb-4">
+  <form method="post" enctype="multipart/form-data">
+    {% csrf_token %}
+    {{ form.non_field_errors }}
+    <div class="composer-row">
+      {% include "partials/avatar.html" with person=user size="avatar-sm" %}
+      <div>
+        {{ form.text }}
+        {{ form.text.errors }}
+      </div>
+    </div>
+    <div class="composer-actions">
+      <div>
+        {{ form.image }}
+        {{ form.image.errors }}
+      </div>
+      <button class="btn-pill">Post</button>
+    </div>
+  </form>
+</section>
+
+{% for post in posts %}
+  {% include "posts/_post.html" %}
+{% empty %}
+  <p class="text-muted">No posts yet. Add friends to see their posts here.</p>
+{% endfor %}
+{% endblock %}

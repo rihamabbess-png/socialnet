@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Chat with {{ other.username }}{% endblock %}
+{% block content %}
+<div class="section-head">
+  <h2 class="section-title">{{ other.get_full_name|default:other.username }}</h2>
+  <a class="btn-soft btn-pill btn-sm" href="{% url 'chat_inbox' %}">All chats</a>
+</div>
+
+<div class="chat-box">
+  {% for m in chat_messages %}
+    <div class="chat-line {% if m.sender == user %}chat-mine{% endif %}">
+      <div class="chat-bubble">{{ m.text }}</div>
+      <small class="muted">{{ m.created_at|timesince }} ago</small>
+    </div>
+  {% empty %}
+    <p class="muted">No messages yet. Say hello.</p>
+  {% endfor %}
+</div>
+
+<form method="post" class="chat-form">
+  {% csrf_token %}
+  <input type="text" name="text" maxlength="2000" placeholder="Write a message" required>
+  <button class="btn-pill">Send</button>
+</form>
+{% endblock %}

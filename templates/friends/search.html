@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}Search{% endblock %}
+{% block content %}
+<div class="panel-card">
+  <h2>Find people</h2>
+  {% if query %}
+    <p class="text-muted">Results for "{{ query }}"</p>
+  {% else %}
+    <p class="text-muted">Type a name in the search bar at the top of the page.</p>
+  {% endif %}
+
+  {% for row in rows %}
+    <div class="d-flex justify-content-between align-items-center py-2 border-bottom">
+      <a class="post-author" href="{% url 'profile' row.user.username %}">
+        {% include "partials/avatar.html" with person=row.user size="avatar-sm" %}
+        <span>
+          <strong>{{ row.user.get_full_name|default:row.user.username }}</strong>
+          <small class="d-block text-muted">@{{ row.user.username }}</small>
+        </span>
+      </a>
+
+      {% if row.status == "friends" %}
+        <span class="badge bg-success">Friends</span>
+      {% elif row.status == "sent" %}
+        <span class="badge bg-secondary">Request sent</span>
+      {% elif row.status == "received" %}
+        <a class="btn-pill btn-soft" href="{% url 'friends' %}">Respond in Friends</a>
+      {% else %}
+        <form method="post" action="{% url 'send_request' row.user.id %}">
+          {% csrf_token %}
+          <input type="hidden" name="next" value="{% url 'search_people' %}?q={{ query|urlencode }}">
+          <button class="btn-pill">Add friend</button>
+        </form>
+      {% endif %}
+    </div>
+  {% empty %}
+    {% if query %}<p class="text-muted">No people found with that name.</p>{% endif %}
+  {% endfor %}
+</div>
+{% endblock %}

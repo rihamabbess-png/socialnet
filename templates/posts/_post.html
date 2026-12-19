@@ -1,0 +1,57 @@
+<article class="post-card">
+  <header class="post-head">
+    <a class="post-author" href="{% url 'profile' post.author.username %}">
+      {% include "partials/avatar.html" with person=post.author size="avatar-sm" %}
+      <span>
+        <strong>{{ post.author.get_full_name|default:post.author.username }}</strong>
+        <small>@{{ post.author.username }} &middot; {{ post.created_at|timesince }} ago</small>
+      </span>
+    </a>
+    {% if post.author == user %}
+      <form method="post" action="{% url 'post_delete' post.pk %}">
+        {% csrf_token %}
+        <button class="btn-link-danger" title="Delete post">Delete</button>
+      </form>
+    {% endif %}
+  </header>
+
+  {% if post.text %}<p class="post-text">{{ post.text|linebreaksbr }}</p>{% endif %}
+  {% if post.image %}<img class="post-image" src="{{ post.image.url }}" alt="">{% endif %}
+
+  <div class="post-actions">
+    <form method="post" action="{% url 'toggle_like' post.pk %}">
+      {% csrf_token %}
+      <input type="hidden" name="next" value="{{ request.get_full_path }}">
+      <button class="reaction {% if post.liked_by_me %}reaction-on{% endif %}">
+        &#9829; {{ post.like_total }} {% if post.like_total == 1 %}like{% else %}likes{% endif %}
+      </button>
+    </form>
+    <span class="muted-count">{{ post.comments.all|length }} {% if post.comments.all|length == 1 %}comment{% else %}comments{% endif %}</span>
+  </div>
+
+  <div class="comments">
+    {% for comment in post.comments.all %}
+      <div class="comment">
+        {% include "partials/avatar.html" with person=comment.author size="avatar-xs" %}
+        <div class="comment-bubble">
+          <strong>{{ comment.author.username }}</strong>
+          <span>{{ comment.text }}</span>
+          {% if comment.author == user or post.author == user %}
+            <form method="post" action="{% url 'delete_comment' comment.pk %}" class="comment-delete">
+              {% csrf_token %}
+              <input type="hidden" name="next" value="{{ request.get_full_path }}">
+              <button title="Delete comment">&times;</button>
+            </form>
+          {% endif %}
+        </div>
+      </div>
+    {% endfor %}
+
+    <form method="post" action="{% url 'add_comment' post.pk %}" class="comment-form">
+      {% csrf_token %}
+      <input type="hidden" name="next" value="{{ request.get_full_path }}">
+      <input type="text" name="text" placeholder="Write a comment..." maxlength="500" required>
+      <button class="btn-pill btn-sm">Send</button>
+    </form>
+  </div>
+</article>
